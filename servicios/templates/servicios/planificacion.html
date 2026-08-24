@@ -1,0 +1,184 @@
+{% extends 'servicios/intranet.html' %}
+
+{% block title %}Planificación — Intranet Korenai{% endblock %}
+
+{% block content %}
+<div class="trello-wrapper" style="max-width: 100% !important; width: 100% !important; padding: 0 5px;">
+  
+  <div class="trello-header" style="margin-bottom: 12px;">
+    <div>
+      <p class="eyebrow" style="color: var(--accent); font-size: 10px; text-transform: uppercase; font-weight: 600; letter-spacing: 1px;">Gestión de Tareas</p>
+      <h2 style="color: var(--black); font-size: 20px; font-weight: 700;">Tablero de Planificación</h2>
+    </div>
+  </div>
+
+  <!-- Contenedor general que anula restricciones externas con !important -->
+  <div class="trello-board" style="display: grid !important; grid-template-columns: repeat(5, 1fr) !important; gap: 8px !important; width: 100% !important; max-width: 100% !important;">
+    
+    <!-- 1. Por Hacer -->
+    <div class="trello-column" data-status="todo" style="background: var(--dark) !important; border: 1px solid var(--border) !important; border-radius: 6px !important; padding: 6px !important; width: 100% !important; min-width: 0 !important; display: flex !important; flex-direction: column !important;">
+      <div class="trello-column-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; border-bottom: 1px solid var(--border); padding-bottom: 4px;">
+        <h3 style="font-size: 10px; color: var(--light-gray); text-transform: uppercase; font-weight: 700; margin: 0;">Por Hacer</h3>
+        <span class="trello-count" style="background: var(--primary); padding: 1px 5px; border-radius: 99px; font-size: 9px; color: var(--white); font-weight: bold;">{{ tareas_todo.count }}</span>
+      </div>
+      <div class="trello-cards-list" style="display: flex; flex-direction: column; gap: 6px;">
+        {% for tarea in tareas_todo %}
+          <div class="trello-card" style="background: rgba(23, 107, 135, 0.12); border: 1px solid var(--border); border-radius: 5px; padding: 6px; width: 100%; box-sizing: border-box;">
+            <h4 style="font-size: 11px; color: var(--white); margin: 0 0 3px 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="{{ tarea.titulo }}">{{ tarea.titulo }}</h4>
+            <div style="font-size: 9px; color: var(--text-secondary); margin-bottom: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Cli: <strong style="color: var(--light-gray);">{{ tarea.proyecto.cliente.nombre|default:"Sin cliente" }}</strong></div>
+            <div style="font-size: 9px; color: var(--text-secondary); margin-bottom: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Resp: <strong style="color: var(--light-gray);">{{ tarea.proyecto.responsable.username|default:"Sistema" }}</strong></div>
+            
+            <div class="trello-card-footer" style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(89, 90, 99, 0.2); padding-top: 4px;">
+              <span></span>
+              {% if tarea.proyecto.fecha_inicio and tarea.proyecto.fecha_termino %}
+                <span style="font-size: 8px; color: var(--accent); background: rgba(36, 209, 181, 0.1); padding: 2px 4px; border-radius: 3px; font-weight: 600; white-space: nowrap;">
+                  📅 {{ tarea.proyecto.fecha_inicio|date:"d/m" }}-{{ tarea.proyecto.fecha_termino|date:"d/m" }}
+                </span>
+              {% else %}
+                <span></span>
+              {% endif %}
+              <a href="{% url 'mover_tarea' tarea.id 'desarrollo' %}" title="Avanzar" style="background: var(--primary); color: var(--white); padding: 2px 6px; border-radius: 3px; text-decoration: none; font-weight: bold; font-size: 10px;">→</a>
+            </div>
+          </div>
+        {% empty %}
+          <span class="trello-empty" style="color: var(--text-secondary); font-size: 9px; text-align: center; padding: 6px 0;">Sin tarjetas</span>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- 2. En Desarrollo -->
+    <div class="trello-column" data-status="desarrollo" style="background: var(--dark) !important; border: 1px solid var(--border) !important; border-radius: 6px !important; padding: 6px !important; width: 100% !important; min-width: 0 !important; display: flex !important; flex-direction: column !important;">
+      <div class="trello-column-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; border-bottom: 1px solid var(--border); padding-bottom: 4px;">
+        <h3 style="font-size: 10px; color: var(--light-gray); text-transform: uppercase; font-weight: 700; margin: 0;">Desarrollo</h3>
+        <span class="trello-count" style="background: var(--primary); padding: 1px 5px; border-radius: 99px; font-size: 9px; color: var(--white); font-weight: bold;">{{ tareas_desarrollo.count }}</span>
+      </div>
+      <div class="trello-cards-list" style="display: flex; flex-direction: column; gap: 6px;">
+        {% for tarea in tareas_desarrollo %}
+          <div class="trello-card" style="background: rgba(23, 107, 135, 0.12); border: 1px solid var(--border); border-radius: 5px; padding: 6px; width: 100%; box-sizing: border-box;">
+            <h4 style="font-size: 11px; color: var(--white); margin: 0 0 3px 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="{{ tarea.titulo }}">{{ tarea.titulo }}</h4>
+            <div style="font-size: 9px; color: var(--text-secondary); margin-bottom: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Cli: <strong style="color: var(--light-gray);">{{ tarea.proyecto.cliente.nombre|default:"Sin cliente" }}</strong></div>
+            <div style="font-size: 9px; color: var(--text-secondary); margin-bottom: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Resp: <strong style="color: var(--light-gray);">{{ tarea.proyecto.responsable.username|default:"Sistema" }}</strong></div>
+            
+            <!-- Avanza hacia 'revision' -->
+            <div class="trello-card-footer" style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(89, 90, 99, 0.2); padding-top: 4px;">
+              <a href="{% url 'mover_tarea' tarea.id 'todo' %}" title="Atrás" style="background: rgba(255,255,255,0.08); color: var(--white); padding: 2px 5px; border-radius: 3px; text-decoration: none; font-size: 10px; font-weight: bold;">←</a>
+              
+              {% if tarea.proyecto.fecha_inicio and tarea.proyecto.fecha_termino %}
+                <span style="font-size: 8px; color: var(--accent); background: rgba(36, 209, 181, 0.1); padding: 2px 4px; border-radius: 3px; font-weight: 600; white-space: nowrap;">
+                  📅 {{ tarea.proyecto.fecha_inicio|date:"d/m" }}-{{ tarea.proyecto.fecha_termino|date:"d/m" }}
+                </span>
+              {% else %}
+                <span></span>
+              {% endif %}
+
+              <a href="{% url 'mover_tarea' tarea.id 'revision' %}" title="Avanzar a Revisión" style="background: var(--primary); color: var(--white); padding: 2px 6px; border-radius: 3px; text-decoration: none; font-weight: bold; font-size: 10px;">→</a>
+            </div>
+          </div>
+        {% empty %}
+          <span class="trello-empty" style="color: var(--text-secondary); font-size: 9px; text-align: center; padding: 6px 0;">Sin tarjetas</span>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- 3. En Revisión -->
+    <div class="trello-column" data-status="revision" style="background: var(--dark) !important; border: 1px solid var(--border) !important; border-radius: 6px !important; padding: 6px !important; width: 100% !important; min-width: 0 !important; display: flex !important; flex-direction: column !important;">
+      <div class="trello-column-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; border-bottom: 1px solid var(--border); padding-bottom: 4px;">
+        <h3 style="font-size: 10px; color: var(--light-gray); text-transform: uppercase; font-weight: 700; margin: 0;">Revisión</h3>
+        <span class="trello-count" style="background: var(--primary); padding: 1px 5px; border-radius: 99px; font-size: 9px; color: var(--white); font-weight: bold;">{{ tareas_revision.count }}</span>
+      </div>
+      <div class="trello-cards-list" style="display: flex; flex-direction: column; gap: 6px;">
+        {% for tarea in tareas_revision %}
+          <div class="trello-card" style="background: rgba(23, 107, 135, 0.12); border: 1px solid var(--border); border-radius: 5px; padding: 6px; width: 100%; box-sizing: border-box;">
+            <h4 style="font-size: 11px; color: var(--white); margin: 0 0 3px 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="{{ tarea.titulo }}">{{ tarea.titulo }}</h4>
+            <div style="font-size: 9px; color: var(--text-secondary); margin-bottom: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Cli: <strong style="color: var(--light-gray);">{{ tarea.proyecto.cliente.nombre|default:"Sin cliente" }}</strong></div>
+            <div style="font-size: 9px; color: var(--text-secondary); margin-bottom: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Resp: <strong style="color: var(--light-gray);">{{ tarea.proyecto.responsable.username|default:"Sistema" }}</strong></div>
+            
+            <div class="trello-card-footer" style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(89, 90, 99, 0.2); padding-top: 4px;">
+              <a href="{% url 'mover_tarea' tarea.id 'desarrollo' %}" title="Atrás" style="background: rgba(255,255,255,0.08); color: var(--white); padding: 2px 5px; border-radius: 3px; text-decoration: none; font-size: 10px; font-weight: bold;">←</a>
+              
+              {% if tarea.proyecto.fecha_inicio and tarea.proyecto.fecha_termino %}
+                <span style="font-size: 8px; color: var(--accent); background: rgba(36, 209, 181, 0.1); padding: 2px 4px; border-radius: 3px; font-weight: 600; white-space: nowrap;">
+                  📅 {{ tarea.proyecto.fecha_inicio|date:"d/m" }}-{{ tarea.proyecto.fecha_termino|date:"d/m" }}
+                </span>
+              {% else %}
+                <span></span>
+              {% endif %}
+
+              <div style="display: flex; gap: 2px;">
+                <a href="{% url 'mover_tarea' tarea.id 'pausado' %}" title="Pausar" style="background: rgba(243, 156, 18, 0.25); color: #f39c12; padding: 2px 4px; border-radius: 3px; text-decoration: none; font-size: 9px; font-weight: bold;">⏸</a>
+                <a href="{% url 'mover_tarea' tarea.id 'finalizado' %}" title="Avanzar" style="background: var(--primary); color: var(--white); padding: 2px 5px; border-radius: 3px; text-decoration: none; font-weight: bold; font-size: 10px;">→</a>
+              </div>
+            </div>
+          </div>
+        {% empty %}
+          <span class="trello-empty" style="color: var(--text-secondary); font-size: 9px; text-align: center; padding: 6px 0;">Sin tarjetas</span>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- 4. Pausado -->
+    <div class="trello-column" data-status="pausado" style="background: var(--dark) !important; border: 1px solid var(--border) !important; border-radius: 6px !important; padding: 6px !important; width: 100% !important; min-width: 0 !important; display: flex !important; flex-direction: column !important;">
+      <div class="trello-column-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; border-bottom: 1px solid var(--border); padding-bottom: 4px;">
+        <h3 style="font-size: 10px; color: #f39c12; text-transform: uppercase; font-weight: 700; margin: 0;">Pausado</h3>
+        <span class="trello-count" style="background: rgba(243, 156, 18, 0.2); padding: 1px 5px; border-radius: 99px; font-size: 9px; color: #f39c12; font-weight: bold;">{{ tareas_pausado.count }}</span>
+      </div>
+      <div class="trello-cards-list" style="display: flex; flex-direction: column; gap: 6px;">
+        {% for tarea in tareas_pausado %}
+          <div class="trello-card" style="background: rgba(243, 156, 18, 0.08); border: 1px solid rgba(243, 156, 18, 0.3); border-radius: 5px; padding: 6px; width: 100%; box-sizing: border-box;">
+            <h4 style="font-size: 11px; color: var(--white); margin: 0 0 3px 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="{{ tarea.titulo }}">{{ tarea.titulo }}</h4>
+            <div style="font-size: 9px; color: var(--text-secondary); margin-bottom: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Cli: <strong style="color: var(--light-gray);">{{ tarea.proyecto.cliente.nombre|default:"Sin cliente" }}</strong></div>
+            <div style="font-size: 9px; color: var(--text-secondary); margin-bottom: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Resp: <strong style="color: var(--light-gray);">{{ tarea.proyecto.responsable.username|default:"Sistema" }}</strong></div>
+            
+            <!-- Reanuda devolviéndola a 'revision' -->
+            <div class="trello-card-footer" style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(89, 90, 99, 0.2); padding-top: 4px;">
+              <span></span>
+              {% if tarea.proyecto.fecha_inicio and tarea.proyecto.fecha_termino %}
+                <span style="font-size: 8px; color: #f39c12; background: rgba(243, 156, 18, 0.12); padding: 2px 4px; border-radius: 3px; font-weight: 600; white-space: nowrap;">
+                  📅 {{ tarea.proyecto.fecha_inicio|date:"d/m" }}-{{ tarea.proyecto.fecha_termino|date:"d/m" }}
+                </span>
+              {% else %}
+                <span></span>
+              {% endif %}
+              <a href="{% url 'mover_tarea' tarea.id 'revision' %}" title="Reanudar a Revisión" style="background: var(--accent); color: var(--dark); padding: 2px 5px; border-radius: 3px; text-decoration: none; font-weight: bold; font-size: 9px;">▶</a>
+            </div>
+          </div>
+        {% empty %}
+          <span class="trello-empty" style="color: var(--text-secondary); font-size: 9px; text-align: center; padding: 6px 0;">Sin tarjetas</span>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- 5. Finalizado -->
+    <div class="trello-column" data-status="finalizado" style="background: var(--dark) !important; border: 1px solid var(--border) !important; border-radius: 6px !important; padding: 6px !important; width: 100% !important; min-width: 0 !important; display: flex !important; flex-direction: column !important;">
+      <div class="trello-column-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; border-bottom: 1px solid var(--border); padding-bottom: 4px;">
+        <h3 style="font-size: 10px; color: var(--accent); text-transform: uppercase; font-weight: 700; margin: 0;">Finalizado</h3>
+        <span class="trello-count" style="background: rgba(36, 209, 181, 0.2); padding: 1px 5px; border-radius: 99px; font-size: 9px; color: var(--accent); font-weight: bold;">{{ tareas_finalizado.count }}</span>
+      </div>
+      <div class="trello-cards-list" style="display: flex; flex-direction: column; gap: 6px;">
+        {% for tarea in tareas_finalizado %}
+          <div class="trello-card" style="background: rgba(36, 209, 181, 0.08); border: 1px solid rgba(36, 209, 181, 0.3); border-radius: 5px; padding: 6px; width: 100%; box-sizing: border-box;">
+            <h4 style="font-size: 11px; color: var(--white); margin: 0 0 3px 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="{{ tarea.titulo }}">{{ tarea.titulo }}</h4>
+            <div style="font-size: 9px; color: var(--text-secondary); margin-bottom: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Cli: <strong style="color: var(--light-gray);">{{ tarea.proyecto.cliente.nombre|default:"Sin cliente" }}</strong></div>
+            <div style="font-size: 9px; color: var(--text-secondary); margin-bottom: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Resp: <strong style="color: var(--light-gray);">{{ tarea.proyecto.responsable.username|default:"Sistema" }}</strong></div>
+            
+            <div class="trello-card-footer" style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(89, 90, 99, 0.2); padding-top: 4px;">
+              <span></span>
+              {% if tarea.proyecto.fecha_inicio and tarea.proyecto.fecha_termino %}
+                <span style="font-size: 8px; color: var(--accent); background: rgba(36, 209, 181, 0.12); padding: 2px 4px; border-radius: 3px; font-weight: 600; white-space: nowrap;">
+                  📅 {{ tarea.proyecto.fecha_inicio|date:"d/m" }}-{{ tarea.proyecto.fecha_termino|date:"d/m" }}
+                </span>
+              {% else %}
+                <span></span>
+              {% endif %}
+              <a href="{% url 'eliminar_tarea' tarea.id %}" title="Quitar del tablero" style="background: rgba(255, 92, 92, 0.25); color: #ff5c5c; padding: 2px 5px; border-radius: 3px; text-decoration: none; font-weight: bold; font-size: 10px;">✕</a>
+            </div>
+          </div>
+        {% empty %}
+          <span class="trello-empty" style="color: var(--text-secondary); font-size: 9px; text-align: center; padding: 6px 0;">Sin tarjetas</span>
+        {% endfor %}
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,150 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Intranet — Kodenari Digital{% endblock %}</title>
+<!-- CSS exclusivo para la Intranet -->
+<link rel="stylesheet" href="{% static 'servicios/css/intranet.css' %}">
+</head>
+<body>
+
+  <!-- MENÚ LATERAL (SIDEBAR) -->
+  <aside class="intranet-sidebar">
+    <div style="display: flex; flex-direction: column; height: 100%; justify-content: space-between;">
+      <div>
+        <div class="sidebar-brand">
+          <img src="{% static 'servicios/images/logo1.png' %}" alt="Logo Kodenari">
+          <span> Intranet</span>
+        </div>
+        <ul class="sidebar-menu">
+          <li><a href="{% url 'planificacion' %}" class="{% if request.resolver_match.url_name == 'planificacion' %}active{% endif %}">Planificación</a></li>
+          <li><a href="{% url 'gestor_servicios' %}" class="{% if request.resolver_match.url_name == 'gestor_servicios' %}active{% endif %}">Gestor de Servicios</a></li>
+          <li><a href="{% url 'gestor_proyectos' %}" class="{% if request.resolver_match.url_name == 'gestor_proyectos' %}active{% endif %}">Gestor de Proyectos</a></li>
+          <li><a href="{% url 'gestor_clientes' %}" class="{% if request.resolver_match.url_name == 'gestor_clientes' %}active{% endif %}">Gestor de Clientes</a></li>
+          <li><a href="{% url 'gestor_finanzas' %}" class="{% if request.resolver_match.url_name == 'gestor_finanzas' %}active{% endif %}">Gestor de Finanzas</a></li>
+          <li><a href="{% url 'gestor_documentos' %}" class="{% if request.resolver_match.url_name == 'gestor_documentos' %}active{% endif %}">Gestor de Documentos</a></li>
+        </ul>
+      </div>
+
+      <!-- PERFIL GRANDE INFERIOR EN EL SIDEBAR -->
+      <div onclick="abrirModalMiPerfil()" style="margin: 12px; padding: 14px; background: rgba(255,255,255,0.04); border: 1px solid rgba(89,90,99,0.3); border-radius: 12px; cursor: pointer; display: flex; flex-direction: column; align-items: center; text-align: center; transition: background 0.2s;" title="Editar mi perfil">
+        <div style="width: 60px; height: 60px; border-radius: 50%; overflow: hidden; border: 2px solid var(--accent); background: rgba(255,255,255,0.05); display: flex; align-items: center; justify-content: center; margin-bottom: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.3);">
+          {% if user.miembroequipo.imagen %}
+            <img src="{{ user.miembroequipo.imagen.url }}" alt="{{ user.username }}" style="width: 100%; height: 100%; object-fit: cover;">
+          {% else %}
+            <span style="font-size: 20px; color: var(--accent); font-weight: bold;">{{ user.username|slice:":1"|upper }}</span>
+          {% endif %}
+        </div>
+        <div style="width: 100%; overflow: hidden;">
+          <div style="font-size: 13px; color: #fff; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ user.first_name|default:user.username }}</div>
+          <div style="font-size: 11px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px;">{{ user.miembroequipo.profesion|default:"Miembro" }}</div>
+        </div>
+      </div>
+
+    </div>
+    
+    <div style="font-size: 11px; color: var(--text-secondary); text-align: center; padding-bottom: 10px;">
+      Kodenari Digital v1.0
+    </div>
+  </aside>
+
+  <!-- CONTENEDOR DERECHO -->
+  <div class="intranet-main-container">
+    
+    <!-- NAVBAR SUPERIOR -->
+    <header class="intranet-topbar">
+      <div class="topbar-links">
+        <a href="#" class="topbar-badge active">Inicio</a>
+        <a href="{% url 'index' %}" class="topbar-badge" target="_blank">Ver Sitio Web ↗</a>
+      </div>
+      
+      <!-- MENÚ DERECHO: EQUIPO (SOLO ADMIN) Y CERRAR SESIÓN -->
+      <div class="user-menu" style="display: flex; align-items: center; gap: 10px;">
+        
+        {% if request.user.is_superuser %}
+          <a href="{% url 'gestor_equipo' %}" class="topbar-badge {% if request.resolver_match.url_name == 'gestor_equipo' %}active{% endif %}">Equipo</a>
+        {% endif %}
+
+        <form action="{% url 'logout' %}" method="post" style="display:inline;">
+          {% csrf_token %}
+          <button type="submit" class="btn sm" style="background: rgba(255, 92, 92, 0.15); color: #ff5c5c; border: 1px solid rgba(255, 92, 92, 0.3); padding: 6px 14px; font-size: 12px; font-weight: 600; border-radius: 6px; cursor: pointer;">Cerrar Sesión</button>
+        </form>
+      </div>
+    </header>
+
+    <!-- ÁREA CENTRAL DINÁMICA -->
+    <main class="intranet-content">
+      {% block content %}
+      {% endblock %}
+    </main>
+
+  </div>
+
+<!-- MODAL DE EDICIÓN DE PERFIL PERSONAL -->
+<div id="perfilModal" class="modal-overlay" style="display: none; align-items: center; justify-content: center; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 1000;">
+  <div class="modal-content" style="background: #181920; border: 1px solid rgba(89,90,99,0.4); border-radius: 12px; padding: 24px; max-width: 450px; width: 90%; box-shadow: 0 10px 25px rgba(0,0,0,0.5); position: relative;">
+    <button type="button" class="modal-close" id="closePerfilModal" style="background: transparent; border: none; color: #9A958E; font-size: 20px; cursor: pointer; position: absolute; top: 14px; right: 16px;">&times;</button>
+    
+    <h3 style="color: #fff; font-size: 18px; margin-bottom: 4px;">Mi Perfil Personal</h3>
+    <p style="color: #9A958E; font-size: 12px; margin-bottom: 16px;">Actualiza tu información y foto de perfil (El nombre y apellido están bloqueados).</p>
+    
+    <form method="post" action="{% url 'actualizar_mi_perfil' %}" enctype="multipart/form-data">
+      {% csrf_token %}
+      
+      <div style="margin-bottom: 12px;">
+        <label style="font-size: 11px; color: #9A958E; text-transform: uppercase; font-weight: 600; margin-bottom: 3px; display: block;">Nombre y Apellidos (Bloqueado)</label>
+        <input type="text" value="{{ user.first_name }} {{ user.last_name }}" disabled style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #595A63; background: rgba(255,255,255,0.02); color: #7f808a; outline: none; font-size: 13px; cursor: not-allowed;">
+      </div>
+
+      <div style="margin-bottom: 12px;">
+        <label style="font-size: 11px; color: #9A958E; text-transform: uppercase; font-weight: 600; margin-bottom: 3px; display: block;">Correo Electrónico</label>
+        <input type="email" name="mi_correo" value="{{ user.email }}" required style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #595A63; background: rgba(255,255,255,0.05); color: #fff; outline: none; font-size: 13px;">
+      </div>
+
+      <div style="margin-bottom: 12px;">
+        <label style="font-size: 11px; color: #9A958E; text-transform: uppercase; font-weight: 600; margin-bottom: 3px; display: block;">Teléfono</label>
+        <input type="text" name="mi_telefono" value="{{ user.miembroequipo.telefono|default:'' }}" style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #595A63; background: rgba(255,255,255,0.05); color: #fff; outline: none; font-size: 13px;">
+      </div>
+
+      <div style="margin-bottom: 12px;">
+        <label style="font-size: 11px; color: #9A958E; text-transform: uppercase; font-weight: 600; margin-bottom: 3px; display: block;">Profesión / Cargo</label>
+        <input type="text" name="mi_profesion" value="{{ user.miembroequipo.profesion|default:'' }}" style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #595A63; background: rgba(255,255,255,0.05); color: #fff; outline: none; font-size: 13px;">
+      </div>
+
+      <div style="margin-bottom: 20px;">
+        <label style="font-size: 11px; color: #9A958E; text-transform: uppercase; font-weight: 600; margin-bottom: 3px; display: block;">Foto de Perfil (Imagen)</label>
+        <input type="file" name="mi_imagen" style="width: 100%; padding: 6px; border-radius: 6px; border: 1px solid #595A63; background: rgba(255,255,255,0.05); color: #fff; font-size: 12px;">
+      </div>
+
+      <button type="submit" class="btn" style="width: 100%; padding: 10px; font-weight: bold; background: var(--accent); border: none; border-radius: 8px; color: #fff; cursor: pointer;">Guardar Mi Perfil</button>
+    </form>
+  </div>
+</div>
+
+<script>
+  const perfilModal = document.getElementById("perfilModal");
+  const closePerfilBtn = document.getElementById("closePerfilModal");
+
+  function abrirModalMiPerfil() {
+    perfilModal.style.setProperty("display", "flex", "important");
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    if (closePerfilBtn && perfilModal) {
+      closePerfilBtn.addEventListener("click", () => {
+        perfilModal.style.display = "none";
+      });
+    }
+
+    window.addEventListener("click", (event) => {
+      if (event.target === perfilModal) {
+        perfilModal.style.display = "none";
+      }
+    });
+  });
+</script>
+<script src="{% static 'servicios/js/intranet.js' %}"></script>
+</body>
+</html>

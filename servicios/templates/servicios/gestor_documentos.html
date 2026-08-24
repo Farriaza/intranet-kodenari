@@ -1,0 +1,138 @@
+{% extends 'servicios/intranet.html' %}
+
+{% block title %}Gestor de Documentos — Intranet Korenai{% endblock %}
+
+{% block content %}
+<div class="card-panel" style="max-width: 100%;">
+  
+  <div class="plan-header">
+    <div>
+      <p class="eyebrow">Identidad y Marca</p>
+      <h2>Gestor de Documentos Corporativos</h2>
+    </div>
+    <button type="button" class="btn sm" onclick="abrirModalCrear()">+ Nuevo Documento</button>
+  </div>
+
+  <!-- Tabla de Documentos -->
+  <div style="overflow-x: auto;">
+    <table style="width: 100%; border-collapse: collapse; text-align: left; color: #fff; font-size: 14px;">
+      <thead>
+        <tr style="border-bottom: 2px solid rgba(89, 90, 99, 0.4); color: #9A958E; font-size: 12px; text-transform: uppercase;">
+          <th style="padding: 12px;">Título / Documento</th>
+          <th style="padding: 12px;">Tipo</th>
+          <th style="padding: 12px;">Cliente Asociado</th>
+          <th style="padding: 12px;">Proyecto</th>
+          <th style="padding: 12px;">Fecha</th>
+          <th style="padding: 12px; text-align: right;">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for doc in documentos %}
+          <tr style="border-bottom: 1px solid rgba(89, 90, 99, 0.2);">
+            <td style="padding: 14px; color: #fff; font-weight: 600;">{{ doc.titulo }}</td>
+            <td style="padding: 14px;">
+              {% if doc.tipo == 'cotizacion' %}
+                <span style="background: rgba(36, 209, 181, 0.15); color: #24D1B5; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 600;">Cotización</span>
+              {% elif doc.tipo == 'contrato' %}
+                <span style="background: rgba(23, 107, 135, 0.2); color: var(--accent); padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 600;">Contrato</span>
+              {% elif doc.tipo == 'propuesta' %}
+                <span style="background: rgba(243, 156, 18, 0.15); color: #f39c12; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 600;">Propuesta (PPT)</span>
+              {% else %}
+                <span style="background: rgba(255, 255, 255, 0.1); color: #fff; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 600;">Otro</span>
+              {% endif %}
+            </td>
+            <td style="padding: 14px; color: #9A958E;">{{ doc.cliente.nombre|default:"General" }}</td>
+            <td style="padding: 14px; color: #9A958E;">{{ doc.proyecto.nombre|default:"-" }}</td>
+            <td style="padding: 14px; color: #9A958E; font-size: 13px;">{{ doc.creado_en|date:"d/m/Y" }}</td>
+            <td style="padding: 14px; text-align: right; display: flex; gap: 8px; justify-content: flex-end;">
+              {% if doc.archivo_adjunto %}
+                <a href="{{ doc.archivo_adjunto.url }}" target="_blank" class="btn sm" style="background: rgba(23, 107, 135, 0.3); color: #fff; text-decoration: none; padding: 4px 8px; font-size: 12px;">Descargar</a>
+              {% endif %}
+              <a href="{% url 'eliminar_documento' doc.id %}" title="Eliminar" style="color: #ff5c5c; text-decoration: none; font-weight: bold; padding: 4px 8px; background: rgba(255, 92, 92, 0.1); border-radius: 4px; font-size: 12px;">✕ Eliminar</a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="6" style="text-align: center; padding: 30px; color: #9A958E;">No hay documentos corporativos registrados con la marca Korenai.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal para Nuevo Documento -->
+<div id="docModal" class="modal-overlay" style="display: none;">
+  <div class="modal-content">
+    <button type="button" class="modal-close" id="closeDocModal">&times;</button>
+    <h3>Nuevo Documento Corporativo</h3>
+    <p>Registra cotizaciones, contratos o presentaciones bajo la marca Korenai.</p>
+    
+    <form method="post" enctype="multipart/form-data" action="{% url 'gestor_documentos' %}">
+      {% csrf_token %}
+      <div class="form-group">
+        <label>Título del Documento</label>
+        <input type="text" name="titulo" required placeholder="Ej: Cotización Landing Page - PyME Sur">
+      </div>
+      <div class="form-group">
+        <label>Tipo de Documento</label>
+        <select name="tipo" class="form-select">
+          <option value="cotizacion" selected>Cotización Comercial</option>
+          <option value="contrato">Contrato de Servicios</option>
+          <option value="propuesta">Propuesta / Presentación (PPT)</option>
+          <option value="otro">Otro Documento</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Cliente Asociado (Opcional)</label>
+        <select name="cliente" class="form-select">
+          <option value="">-- Sin cliente específico --</option>
+          {% for c in clientes %}
+            <option value="{{ c.id }}">{{ c.nombre }} {% if c.empresa %}({{ c.empresa }}){% endif %}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Proyecto Asociado (Opcional)</label>
+        <select name="proyecto" class="form-select">
+          <option value="">-- Sin proyecto específico --</option>
+          {% for p in proyectos %}
+            <option value="{{ p.id }}">{{ p.nombre }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Detalle / Términos del Documento</label>
+        <textarea name="contenido" rows="3" placeholder="Condiciones, alcance o notas de marca..." style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #595A63; background: rgba(255,255,255,0.05); color: #fff; outline: none;"></textarea>
+      </div>
+      <div class="form-group">
+        <label>Archivo Adjunto (PDF, Word, PPT)</label>
+        <input type="file" name="archivo_adjunto" style="color: #9A958E; font-size: 13px;">
+      </div>
+      <button type="submit" class="btn modal-submit-btn" style="width: 100%;">Guardar Documento</button>
+    </form>
+  </div>
+</div>
+
+<script>
+  const docModal = document.getElementById("docModal");
+  const closeDocBtn = document.getElementById("closeDocModal");
+
+  function abrirModalCrear() {
+    docModal.style.setProperty("display", "flex", "important");
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    if (closeDocBtn && docModal) {
+      closeDocBtn.addEventListener("click", () => {
+        docModal.style.display = "none";
+      });
+    }
+    window.addEventListener("click", (event) => {
+      if (event.target === docModal) {
+        docModal.style.display = "none";
+      }
+    });
+  });
+</script>
+{% endblock %}

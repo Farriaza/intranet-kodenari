@@ -1,0 +1,222 @@
+{% extends 'servicios/intranet.html' %}
+
+{% block title %}Gestor de Equipo — Intranet Korenai{% endblock %}
+
+{% block content %}
+<div class="card-panel" style="max-width: 100%;">
+  
+  <div class="plan-header" style="flex-wrap: wrap; gap: 16px; align-items: center;">
+    <div>
+      <p class="eyebrow" style="color: var(--accent); font-size: 11px; text-transform: uppercase; font-weight: 600;">Capital Humano</p>
+      <h2>Gestor de Equipo</h2>
+    </div>
+    
+    <!-- Barra de Búsqueda -->
+    <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+      <input type="text" id="searchInput" placeholder="🔍 Buscar colaborador..." onkeyup="filtrarEquipo()" style="padding: 8px 14px; border-radius: 8px; border: 1px solid #595A63; background: rgba(255,255,255,0.05); color: #fff; font-size: 13px; outline: none; width: 240px;">
+      <button type="button" class="btn sm" onclick="abrirModalCrear()">+ Nuevo Usuario</button>
+    </div>
+  </div>
+
+  <!-- Tabla de Personal -->
+  <div style="overflow-x: auto; margin-top: 20px;">
+    <table id="equipoTable" style="width: 100%; border-collapse: collapse; text-align: left; color: #fff; font-size: 14px;">
+      <thead>
+        <tr style="border-bottom: 2px solid rgba(89, 90, 99, 0.4); color: #9A958E; font-size: 12px; text-transform: uppercase;">
+          <th style="padding: 12px;">Foto</th>
+          <th style="padding: 12px;">Usuario</th>
+          <th style="padding: 12px;">Nombre</th>
+          <th style="padding: 12px;">Apellido</th>
+          <th style="padding: 12px;">Profesión / Cargo</th>
+          <th style="padding: 12px;">Teléfono</th>
+          <th style="padding: 12px;">Correo</th>
+          <th style="padding: 12px;">Estado</th>
+          <th style="padding: 12px; text-align: right;">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for usuario in usuarios %}
+          {% with partes_apellido=usuario.last_name.split %}
+          <tr class="equipo-row" style="border-bottom: 1px solid rgba(89, 90, 99, 0.2);">
+            
+            <td style="padding: 12px;">
+              <div style="width: 36px; height: 36px; border-radius: 50%; overflow: hidden; border: 1px solid var(--accent); background: rgba(255,255,255,0.05); display: flex; align-items: center; justify-content: center;">
+                {% if usuario.miembroequipo.imagen %}
+                  <img src="{{ usuario.miembroequipo.imagen.url }}" alt="{{ usuario.username }}" style="width: 100%; height: 100%; object-fit: cover;">
+                {% else %}
+                  <span style="font-size: 16px; color: #9A958E;">👤</span>
+                {% endif %}
+              </div>
+            </td>
+
+            <td style="padding: 14px; color: #9A958E; font-family: monospace;" class="eq-user">{{ usuario.username }}</td>
+            <td style="padding: 14px; color: #9A958E; font-weight: 600;" class="eq-nombre">{{ usuario.first_name|default:"-" }}</td>
+            <td style="padding: 14px; color: #9A958E;" class="eq-apellido">{{ usuario.last_name|default:"-" }}</td>
+            <td style="padding: 14px; color: var(--accent); font-weight: 500;">{{ usuario.miembroequipo.profesion|default:"Sin profesión" }}</td>
+            <td style="padding: 14px; color: #9A958E;">{{ usuario.miembroequipo.telefono|default:"Sin teléfono" }}</td>
+            <td style="padding: 14px; color: #9A958E;" class="eq-correo">{{ usuario.email|default:"Sin correo" }}</td>
+            
+            <!-- Estado Visual -->
+            <td style="padding: 14px;">
+              {% if usuario.is_active %}
+                <span style="background: rgba(36, 209, 181, 0.2); color: #24D1B5; padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 600;">Activo</span>
+              {% else %}
+                <span style="background: rgba(255, 92, 92, 0.2); color: #ff5c5c; padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 600;">Inactivo</span>
+              {% endif %}
+            </td>
+
+            <!-- Acciones -->
+            <td style="padding: 14px; text-align: right;">
+              <button type="button" class="btn sm" style="background: rgba(23, 107, 135, 0.2); color: var(--accent); border: 1px solid var(--accent); padding: 6px 12px; font-size: 12px;" 
+                onclick="abrirModalEditar('{{ usuario.id }}', '{{ usuario.first_name|escapejs }}', '{{ partes_apellido.0|default:''|escapejs }}', '{{ partes_apellido.slice_1|default:''|escapejs }}', '{{ usuario.email|default:''|escapejs }}', '{{ usuario.miembroequipo.profesion|default:''|escapejs }}', '{{ usuario.miembroequipo.telefono|default:''|escapejs }}', '{% if usuario.is_active %}activo{% else %}inactivo{% endif %}')">
+                ✎ Editar
+              </button>
+            </td>
+
+          </tr>
+          {% endwith %}
+        {% empty %}
+          <tr>
+            <td colspan="9" style="text-align: center; padding: 30px; color: #9A958E;">No hay usuarios registrados en el sistema.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal Organizado sin Scroll con Datos Reales y Estado -->
+<div id="teamModal" class="modal-overlay" style="display: none; align-items: center; justify-content: center; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 1000;">
+  <div class="modal-content" style="background: #181920; border: 1px solid rgba(89,90,99,0.4); border-radius: 12px; padding: 20px; max-width: 550px; width: 90%; box-shadow: 0 10px 25px rgba(0,0,0,0.5); position: relative;">
+    <button type="button" class="modal-close" id="closeTeamModal" style="background: transparent; border: none; color: #9A958E; font-size: 20px; cursor: pointer; position: absolute; top: 14px; right: 16px;">&times;</button>
+    
+    <h3 id="modalTitle" style="color: #fff; font-size: 18px; margin-bottom: 2px;">Nuevo Usuario</h3>
+    <p id="modalSubtitle" style="color: #9A958E; font-size: 12px; margin-bottom: 16px;">Contraseña por defecto: 1234 (Login automático).</p>
+    
+    <form id="teamForm" method="post" action="{% url 'gestor_equipo' %}">
+      {% csrf_token %}
+      
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
+        <div>
+          <label style="font-size: 11px; color: #9A958E; text-transform: uppercase; font-weight: 600; margin-bottom: 3px; display: block;">Nombre</label>
+          <input type="text" id="formNombre" name="nombre" required style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #595A63; background: rgba(255,255,255,0.05); color: #fff; outline: none; font-size: 13px;">
+        </div>
+        <div>
+          <label style="font-size: 11px; color: #9A958E; text-transform: uppercase; font-weight: 600; margin-bottom: 3px; display: block;">Apellido Paterno</label>
+          <input type="text" id="formApPaterno" name="apellido_paterno" required style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #595A63; background: rgba(255,255,255,0.05); color: #fff; outline: none; font-size: 13px;">
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
+        <div>
+          <label style="font-size: 11px; color: #9A958E; text-transform: uppercase; font-weight: 600; margin-bottom: 3px; display: block;">Apellido Materno</label>
+          <input type="text" id="formApMaterno" name="apellido_materno" style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #595A63; background: rgba(255,255,255,0.05); color: #fff; outline: none; font-size: 13px;">
+        </div>
+        <div>
+          <label style="font-size: 11px; color: #9A958E; text-transform: uppercase; font-weight: 600; margin-bottom: 3px; display: block;">Teléfono</label>
+          <input type="text" id="formTelefono" name="telefono" style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #595A63; background: rgba(255,255,255,0.05); color: #fff; outline: none; font-size: 13px;">
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px;">
+        <div>
+          <label style="font-size: 11px; color: #9A958E; text-transform: uppercase; font-weight: 600; margin-bottom: 3px; display: block;">Correo Electrónico</label>
+          <input type="email" id="formCorreo" name="correo" required style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #595A63; background: rgba(255,255,255,0.05); color: #fff; outline: none; font-size: 13px;">
+        </div>
+        <div>
+          <label style="font-size: 11px; color: #9A958E; text-transform: uppercase; font-weight: 600; margin-bottom: 3px; display: block;">Profesión / Cargo</label>
+          <input type="text" id="formProfesion" name="profesion" style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #595A63; background: rgba(255,255,255,0.05); color: #fff; outline: none; font-size: 13px;">
+        </div>
+      </div>
+
+      <!-- Selector de Estado dentro del Modal -->
+      <div class="form-group" style="margin-bottom: 16px;">
+        <label style="font-size: 11px; color: #9A958E; text-transform: uppercase; font-weight: 600; margin-bottom: 3px; display: block;">Estado del Usuario</label>
+        <select id="formEstado" name="estado" style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #595A63; background: #181920; color: #fff; outline: none; font-size: 13px;">
+          <option value="activo">Activo</option>
+          <option value="inactivo">Inactivo</option>
+        </select>
+      </div>
+
+      <button type="submit" id="formSubmitBtn" class="btn modal-submit-btn" style="width: 100%; padding: 10px; font-weight: bold; background: var(--accent); border: none; border-radius: 8px; color: #fff; cursor: pointer;">Registrar Usuario</button>
+    </form>
+  </div>
+</div>
+
+<!-- Script de Control -->
+<script>
+  function filtrarEquipo() {
+    const input = document.getElementById("searchInput").value.toLowerCase();
+    const rows = document.querySelectorAll(".equipo-row");
+
+    rows.forEach(row => {
+      const user = row.querySelector(".eq-user").innerText.toLowerCase();
+      const nombre = row.querySelector(".eq-nombre").innerText.toLowerCase();
+      const apellido = row.querySelector(".eq-apellido").innerText.toLowerCase();
+      const correo = row.querySelector(".eq-correo").innerText.toLowerCase();
+
+      if (user.includes(input) || nombre.includes(input) || apellido.includes(input) || correo.includes(input)) {
+        row.style.display = "";
+      } else {
+        row.style.display = "none";
+      }
+    });
+  }
+
+  const teamModal = document.getElementById("teamModal");
+  const closeTeamBtn = document.getElementById("closeTeamModal");
+  const teamForm = document.getElementById("teamForm");
+  const modalTitle = document.getElementById("modalTitle");
+  const modalSubtitle = document.getElementById("modalSubtitle");
+  const formSubmitBtn = document.getElementById("formSubmitBtn");
+
+  const inputNombre = document.getElementById("formNombre");
+  const inputApPaterno = document.getElementById("formApPaterno");
+  const inputApMaterno = document.getElementById("formApMaterno");
+  const inputCorreo = document.getElementById("formCorreo");
+  const inputProfesion = document.getElementById("formProfesion");
+  const inputTelefono = document.getElementById("formTelefono");
+  const inputEstado = document.getElementById("formEstado");
+
+  function abrirModalCrear() {
+    modalTitle.innerText = "Nuevo Usuario";
+    modalSubtitle.innerText = "Contraseña por defecto: 1234 (Login automático).";
+    teamForm.action = "{% url 'gestor_equipo' %}";
+    teamForm.reset();
+    inputEstado.value = "activo";
+    formSubmitBtn.innerText = "Registrar Usuario";
+    teamModal.style.setProperty("display", "flex", "important");
+  }
+
+  function abrirModalEditar(userId, nombre, apPaterno, apMaterno, correo, profesion, telefono, estado) {
+    modalTitle.innerText = "Editar Personal";
+    modalSubtitle.innerText = "Modifica los datos y estado del colaborador.";
+    teamForm.action = `/intranet/equipo/editar/${userId}/`;
+    
+    inputNombre.value = nombre;
+    inputApPaterno.value = apPaterno;
+    inputApMaterno.value = apMaterno;
+    inputCorreo.value = correo;
+    inputProfesion.value = profesion;
+    inputTelefono.value = telefono;
+    inputEstado.value = estado;
+    
+    formSubmitBtn.innerText = "Actualizar Cambios";
+    teamModal.style.setProperty("display", "flex", "important");
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    if (closeTeamBtn && teamModal) {
+      closeTeamBtn.addEventListener("click", () => {
+        teamModal.style.display = "none";
+      });
+    }
+
+    window.addEventListener("click", (event) => {
+      if (event.target === teamModal) {
+        teamModal.style.display = "none";
+      }
+    });
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,419 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kodenari — Agencia informática</title>
+<meta name="description" content="Kodenari es una agencia informática que desarrolla sitios web, aplicaciones móviles, automatización de procesos y soluciones con inteligencia artificial para hacer crecer tu negocio.">
+
+<!-- Open Graph -->
+<meta property="og:title" content="Kodenari — Agencia informática">
+<meta property="og:description" content="Convertimos ideas y procesos en soluciones digitales simples, útiles y preparadas para crecer.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="{% static 'servicios/images/logo1.png' %}">
+<meta property="og:locale" content="es_CL">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="{% static 'servicios/images/logo1.png' %}">
+<link rel="stylesheet" href="{% static 'servicios/css/style.css' %}">
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <nav>
+      <a href="#top" class="logo" aria-label="Kodenari - Inicio">
+        <img class="mark mark-image" src="{% static 'servicios/images/logo1.png' %}" alt="Logo Kodenari">
+        <span>Kodenari Digital</span>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="#servicios">Servicios</a></li>
+        <li><a href="#proceso">Proceso</a></li>
+        <li><a href="#portafolio">Portafolio</a></li>
+        
+        <!-- Control condicional de sesión con Icono de Usuario SVG -->
+        {% if user.is_authenticated %}
+          <li>
+            <form action="{% url 'logout' %}" method="post" style="display: inline;">
+              {% csrf_token %}
+              <button type="submit" class="btn sm ghost" style="color:var(--white); background:transparent; border:none; cursor:pointer; font-family:var(--font); font-weight:600; font-size:14px;">Cerrar Sesión</button>
+            </form>
+          </li>
+        {% else %}
+          <li>
+            <button type="button" id="openLoginModal" class="btn sm icon-btn" title="Iniciar Sesión" style="background: transparent; border: 1px solid var(--border); padding: 8px 12px; border-radius: 999px; cursor: pointer; display: flex; align-items: center; justify-content: center;">
+              <!-- Icono de Persona SVG -->
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--white);">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+              </svg>
+            </button>
+          </li>
+        {% endif %}
+      </ul>
+
+      <a href="#contacto" class="btn sm">Contáctanos</a>
+    </nav>
+  </div>
+</header>
+
+<!-- VENTANA MODAL DE INICIO DE SESIÓN -->
+<div id="loginModal" class="modal-overlay" style="display: {% if error_login %}flex{% else %}none{% endif %};">
+  <div class="modal-content">
+    <button type="button" class="modal-close" id="closeModalBtn">&times;</button>
+    
+    <!-- Logo oficial en el modal -->
+    <div style="margin-bottom: 16px; display: flex; justify-content: center;">
+      <img src="{% static 'servicios/images/logo1.png' %}" alt="Logo Kodenari" style="width: 48px; height: 48px; object-fit: contain;">
+    </div>
+
+    <h3>Acceso a Intranet</h3>
+    <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 15px;">Ingresa tus credenciales autorizadas.</p>
+    
+    <!-- Mensaje de Error Limpio -->
+    {% if error_login %}
+      <div style="background: rgba(255, 92, 92, 0.15); border: 1px solid #ff5c5c; color: #ff5c5c; padding: 10px; border-radius: 8px; font-size: 13px; margin-bottom: 15px; text-align: center;">
+        {{ error_login }}
+      </div>
+    {% endif %}
+
+    <form method="post" action="{% url 'login' %}">
+      {% csrf_token %}
+      <div style="margin-bottom: 12px; text-align: left;">
+        <label style="font-size: 12px; color: var(--text-secondary); display: block; margin-bottom: 4px;">Usuario</label>
+        <input type="text" name="username" required style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: rgba(255,255,255,0.07); color: var(--white);">
+      </div>
+      <div style="margin-bottom: 20px; text-align: left;">
+        <label style="font-size: 12px; color: var(--text-secondary); display: block; margin-bottom: 4px;">Contraseña</label>
+        <input type="password" name="password" required style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: rgba(255,255,255,0.07); color: var(--white);">
+      </div>
+      <button type="submit" class="btn" style="width: 100%;">Entrar</button>
+    </form>
+  </div>
+</div>
+
+<main id="top">
+  <!-- HERO -->
+  <section class="hero" id="inicio">
+    <div class="hero-overlay"></div>
+    <div class="wrap hero-inner">
+      <div class="hero-copy">
+        <div class="hero-tags">
+          <span>Desarrollo</span>
+          <span>Automatización</span>
+          <span>Soluciones digitales</span>
+        </div>
+
+        <h1>
+          Creamos tecnología
+          <span>que hace avanzar</span>
+          tu negocio.
+        </h1>
+
+        <p class="hero-description">
+          Convertimos ideas y procesos en soluciones digitales
+          simples, útiles y preparadas para crecer.
+        </p>
+
+        <div class="hero-actions">
+          <a href="#servicios" class="btn">Conoce lo que hacemos</a>
+          <a href="#portafolio" class="btn-link">Ver proyectos →</a>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="hero-quote">
+          <span class="quote-mark">“</span>
+          <p>
+            Primero entendemos tu idea.
+            <strong>Después construimos la solución.</strong>
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SERVICIOS -->
+  <section id="servicios">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Servicios</p>
+        <h2>Soluciones tecnológicas para impulsar tu negocio</h2>
+      </div>
+
+      <div class="service-grid">
+        <div class="service-card">
+          <div class="icon-badge">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="14" rx="2"/>
+              <path d="M3 8h18"/>
+              <path d="M8 20h8"/>
+            </svg>
+          </div>
+          <h3>Desarrollo Web</h3>
+          <p>Diseñamos y desarrollamos sitios web modernos, rápidos y totalmente adaptados a las necesidades de tu empresa.</p>
+        </div>
+
+        <div class="service-card">
+          <div class="icon-badge">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M12 3v4"/>
+              <path d="M12 17v4"/>
+              <path d="M3 12h4"/>
+              <path d="M17 12h4"/>
+              <circle cx="12" cy="12" r="4"/>
+            </svg>
+          </div>
+          <h3>Automatización de Procesos</h3>
+          <p>Digitalizamos tareas repetitivas mediante software personalizado, reduciendo tiempos, errores y costos operacionales.</p>
+        </div>
+
+        <div class="service-card">
+          <div class="icon-badge">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <rect x="7" y="2" width="10" height="20" rx="2"/>
+              <circle cx="12" cy="18" r="0.8"/>
+            </svg>
+          </div>
+          <h3>Aplicaciones Móviles</h3>
+          <p>Creamos aplicaciones Android y iOS con experiencias intuitivas, alto rendimiento y tecnologías modernas.</p>
+        </div>
+
+        <div class="service-card">
+          <div class="icon-badge">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>
+              <path d="M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>
+            </svg>
+          </div>
+          <h3>Inteligencia Artificial</h3>
+          <p>Implementamos asistentes inteligentes, chatbots y soluciones con IA para optimizar la atención y los procesos de tu empresa.</p>
+        </div>
+
+        <div class="service-card">
+          <div class="icon-badge">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M4 5h16v10H4z"/>
+              <path d="M8 19h8"/>
+              <path d="M12 15v4"/>
+            </svg>
+          </div>
+          <h3>Diseño UX/UI</h3>
+          <p>Diseñamos interfaces atractivas y centradas en el usuario para mejorar la experiencia y aumentar las conversiones.</p>
+        </div>
+
+        <div class="service-card">
+          <div class="icon-badge">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M12 2l3 6 6 .8-4.5 4.3 1.2 6-5.7-3-5.7 3 1.2-6L3 8.8 9 8z"/>
+            </svg>
+          </div>
+          <h3>Consultoría Tecnológica</h3>
+          <p>Te ayudamos a definir la mejor estrategia tecnológica para hacer crecer tu negocio de forma segura y escalable.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- POR QUE -->
+  <section class="bg-tint">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Nuestro diferencial</p>
+        <h2>¿Por qué trabajar con Kodenari?</h2>
+      </div>
+      <div class="why-grid">
+        <div class="why-card">
+          <div class="icon-badge"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 21V9l8-6 8 6v12M9 21v-6h6v6"/></svg></div>
+          <h3>Diseño a la medida de tu marca</h3>
+          <p>Nuestros diseños son completamente personalizados y enfocados en tu público objetivo, para diferenciarte de tu competencia.</p>
+        </div>
+        <div class="why-card">
+          <div class="icon-badge"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></div>
+          <h3>Proceso de desarrollo eficiente</h3>
+          <p>Tenemos un método probado de planificación, diseño y desarrollo que permite entregar proyectos a tiempo sin perder calidad.</p>
+        </div>
+        <div class="why-card">
+          <div class="icon-badge"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="8" cy="8" r="3.2"/><circle cx="16" cy="8" r="3.2"/><path d="M2 20c0-3.3 2.7-6 6-6s6 2.7 6 6M12 20c0-3.3 2.7-6 6-6s2.6.6 3.7 1.6"/></svg></div>
+          <h3>Equipo multidisciplinario</h3>
+          <p>Contamos con especialistas en diseño, desarrollo, UX/UI y marketing digital trabajando en conjunto por un resultado integral.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PORTAFOLIO -->
+  <section class="bg-tint" id="portafolio">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Portafolio</p>
+        <h2>Algunos proyectos que hemos construido</h2>
+      </div>
+      <div class="portfolio-grid">
+        <div class="portfolio-card">
+          <div class="portfolio-thumb" style="background:linear-gradient(135deg,#0A0223,#1c1067);">
+            <div class="chrome"><span></span><span></span><span></span></div>
+            <span class="label">Landing Page</span>
+          </div>
+          <div class="portfolio-body">
+            <div><span class="tag">Landing</span><span class="domain">metfa.cl</span></div>
+            <a href="#contacto" class="btn sm">Ver</a>
+          </div>
+        </div>
+        <div class="portfolio-card">
+          <div class="portfolio-thumb" style="background:linear-gradient(135deg,#0093F7,#00c2ff);">
+            <div class="chrome"><span></span><span></span><span></span></div>
+            <span class="label">Corporativa</span>
+          </div>
+          <div class="portfolio-body">
+            <div><span class="tag">Corporativa</span><span class="domain">pareti.cl</span></div>
+            <a href="#contacto" class="btn sm">Ver</a>
+          </div>
+        </div>
+        <div class="portfolio-card">
+          <div class="portfolio-thumb" style="background:linear-gradient(135deg,#1c1067,#0093F7);">
+            <div class="chrome"><span></span><span></span><span></span></div>
+            <span class="label">E-commerce</span>
+          </div>
+          <div class="portfolio-body">
+            <div><span class="tag">E-commerce</span><span class="domain">bravera.cl</span></div>
+            <a href="#contacto" class="btn sm">Ver</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROCESO -->
+  <section id="proceso">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Metodología</p>
+        <h2>Nuestro proceso para diseñar páginas web</h2>
+      </div>
+      <div class="process-grid">
+        <div class="process-card">
+          <div class="icon-badge"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></div>
+          <h3>Definimos</h3>
+          <p>Nos reunimos para discutir cada detalle de tu proyecto y establecer objetivos claros.</p>
+        </div>
+        <div class="process-card">
+          <div class="icon-badge"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16l-1 4Z"/></svg></div>
+          <h3>Diseñamos</h3>
+          <p>Diseñamos y maquetamos el sitio web hasta que quede aprobado por ti.</p>
+        </div>
+        <div class="process-card">
+          <div class="icon-badge"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 3 4 7l4 4M16 3l4 4-4 4M14 3l-4 18"/></svg></div>
+          <h3>Implementamos</h3>
+          <p>Damos vida al diseño aprobado y le otorgamos toda su funcionalidad.</p>
+        </div>
+        <div class="process-card">
+          <div class="icon-badge"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2 2M16.4 16.4l2 2M5.6 18.4l2-2M16.4 7.6l2-2"/><circle cx="12" cy="12" r="3.5"/></svg></div>
+          <h3>Refinamos</h3>
+          <p>Ajustamos cada detalle de forma minuciosa hasta obtener un sitio web excelente.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BANNER 1 -->
+  <section class="bg-tint">
+    <div class="wrap banner">
+      <div class="banner-art">
+        <img src="{% static 'servicios/images/img01.png' %}" alt="Ejecutivo de cuentas Kodenari" class="banner-image"/>
+      </div>
+      <div class="banner-copy">
+        <p class="eyebrow">Acompañamiento</p>
+        <h2>Ejecutivo de cuentas dedicado</h2>
+        <p>Te asignamos un ejecutivo de cuentas especializado en soluciones tecnológicas, quien te acompañará durante todo el proceso para garantizar el éxito de tu proyecto.</p>
+        <a href="#contacto" class="btn dark">Solicitar una cotización</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- BANNER 2 -->
+  <section>
+    <div class="wrap banner reverse">
+      <div class="banner-copy">
+        <p class="eyebrow">Transformación Digital</p>
+        <h2>Convierte tus ideas en soluciones tecnológicas</h2>
+        <p>Desarrollamos software, aplicaciones web y herramientas personalizadas que optimizan procesos y aumentan la productividad.</p>
+        <a href="#contacto" class="btn dark">Obtén una cotización</a>
+      </div>
+      <div class="banner-art">
+        <img src="{% static 'servicios/images/img02.png' %}" alt="Equipo de trabajo Kodenari" class="banner-image"/>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA FINAL -->
+  <section id="contacto">
+    <div class="cta-section">
+      <div>
+        <p class="eyebrow" style="color:#7fc7ff;">Empecemos</p>
+        <h2>¿Listo para comenzar tu proyecto?</h2>
+        <p>Tomamos un número limitado de proyectos de desarrollo web cada mes. Contáctanos para hablar sobre el tuyo.</p>
+        <a href="mailto:contacto@kodenari.cl" class="btn">Contactar</a>
+      </div>
+      <div class="cta-art">
+        <img src="{% static 'servicios/images/img04.png' %}" alt="Equipo de Kodenari" class="banner-image"/>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap footer-inner">
+    <a href="#top" class="logo" style="color:#fff;" aria-label="Kodenari - Inicio">
+      <img class="mark mark-image" src="{% static 'servicios/images/logo1.png' %}" alt="Logo Kodenari">
+      <span>Kodenari</span>
+    </a>
+    <span>© <span id="year"></span> Kodenari. Todos los derechos reservados.</span>
+  </div>
+</footer>
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    // Año dinámico en el footer
+    const yearEl = document.getElementById('year');
+    if (yearEl) {
+      yearEl.textContent = new Date().getFullYear();
+    }
+
+    // Lógica del Modal de Login
+    const modal = document.getElementById("loginModal");
+    const openBtn = document.getElementById("openLoginModal");
+    const closeBtn = document.getElementById("closeModalBtn");
+
+    if (openBtn) {
+      openBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        if (modal) {
+          modal.style.setProperty("display", "flex", "important");
+        }
+      });
+    }
+
+    if (closeBtn) {
+      closeBtn.addEventListener("click", () => {
+        if (modal) {
+          modal.style.display = "none";
+        }
+      });
+    }
+
+    window.addEventListener("click", (event) => {
+      if (event.target === modal) {
+        modal.style.display = "none";
+      }
+    });
+  });
+</script>
+<script src="{% static 'servicios/js/app.js' %}"></script>
+
+</body>
+</html>

@@ -1,0 +1,173 @@
+{% extends 'servicios/intranet.html' %}
+
+{% block title %}Gestor de Servicios — Intranet Korenai{% endblock %}
+
+{% block content %}
+<div class="card-panel" style="max-width: 100%;">
+  
+  <div class="plan-header" style="flex-wrap: wrap; gap: 16px;">
+    <div>
+      <p class="eyebrow" style="color: var(--accent); font-size: 11px; text-transform: uppercase; font-weight: 600;">Catálogo Comercial</p>
+      <h2>Gestor de Servicios</h2>
+    </div>
+    <button type="button" class="btn sm" onclick="abrirModalCrear()">+ Nuevo Servicio</button>
+  </div>
+
+  <!-- Tabla de Servicios -->
+  <div style="overflow-x: auto;">
+    <table style="width: 100%; border-collapse: collapse; text-align: left; color: #fff; font-size: 14px;">
+      <thead>
+        <tr style="border-bottom: 2px solid rgba(89, 90, 99, 0.4); color: #9A958E; font-size: 12px; text-transform: uppercase;">
+          <th style="padding: 12px;">Servicio</th>
+          <th style="padding: 12px;">Descripción</th>
+          <th style="padding: 12px;">Precio Base (CLP)</th>
+          <th style="padding: 12px; text-align: right;">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for servicio in servicios %}
+          <tr style="border-bottom: 1px solid rgba(89, 90, 99, 0.2);">
+            <td style="padding: 14px; color: #080808; font-weight: 600;">{{ servicio.titulo }}</td>
+            <td style="padding: 14px;">
+              {% if servicio.descripcion %}
+                <button type="button" class="btn sm" style="background: rgba(243, 156, 18, 0.15); color: #f39c12; border: 1px solid #f39c12; padding: 4px 10px; font-size: 12px;" 
+                  onclick="abrirModalVerDescripcion('{{ servicio.titulo|escapejs }}', `{{ servicio.descripcion|escapejs }}`)">
+                  👁 Ver descripción
+                </button>
+              {% else %}
+                <span style="color: #9A958E; font-size: 13px;">Sin descripción</span>
+              {% endif %}
+            </td>
+            <td style="padding: 14px; color: var(--accent); font-weight: bold;">${{ servicio.precio|floatformat:0 }}</td>
+            <td style="padding: 14px; text-align: right;">
+              <button type="button" class="btn sm" style="background: rgba(23, 107, 135, 0.2); color: var(--accent); border: 1px solid var(--accent); padding: 6px 12px; font-size: 12px;" 
+                onclick="abrirModalEditar('{{ servicio.id }}', '{{ servicio.titulo|escapejs }}', `{{ servicio.descripcion|escapejs }}`, '{{ servicio.precio }}')">
+                ✎ Editar Servicio
+              </button>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="4" style="text-align: center; padding: 30px; color: #9A958E;">No hay servicios registrados en la base de datos.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal para Ver Descripción -->
+<div id="viewDescModal" class="modal-overlay" style="display: none; align-items: center; justify-content: center; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 1000;">
+  <div class="modal-content" style="background: #181920; border: 1px solid rgba(89,90,99,0.4); border-radius: 12px; padding: 24px; max-width: 500px; width: 90%; box-shadow: 0 10px 25px rgba(0,0,0,0.5); position: relative;">
+    <button type="button" class="modal-close" id="closeViewDescModal" style="background: transparent; border: none; color: #9A958E; font-size: 20px; cursor: pointer; position: absolute; top: 16px; right: 16px;">&times;</button>
+    
+    <p class="eyebrow" style="color: var(--accent); font-size: 11px; text-transform: uppercase; font-weight: 600; margin-bottom: 4px;">Detalle Comercial</p>
+    <h3 id="viewDescTitle" style="color: #fff; font-size: 18px; margin-bottom: 16px; padding-right: 20px;">Descripción del Servicio</h3>
+    
+    <div id="viewDescContent" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(89,90,99,0.3); border-radius: 8px; padding: 16px; color: #e0e0e0; font-size: 14px; line-height: 1.5; white-space: pre-wrap; max-height: 300px; overflow-y: auto; margin-bottom: 20px;"></div>
+    
+    <button type="button" class="btn modal-submit-btn" style="width: 100%; padding: 10px; font-weight: bold; background: var(--accent); border: none; border-radius: 8px; color: #fff; cursor: pointer;" onclick="cerrarModalDescripcion()">Cerrar Ventana</button>
+  </div>
+</div>
+
+<!-- Modal Dinámico para Crear / Editar Servicio -->
+<div id="serviceModal" class="modal-overlay" style="display: none; align-items: center; justify-content: center; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 1000;">
+  <div class="modal-content" style="background: #181920; border: 1px solid rgba(89,90,99,0.4); border-radius: 12px; padding: 24px; max-width: 500px; width: 90%; box-shadow: 0 10px 25px rgba(0,0,0,0.5); position: relative;">
+    <button type="button" class="modal-close" id="closeServiceModal" style="background: transparent; border: none; color: #9A958E; font-size: 20px; cursor: pointer; position: absolute; top: 16px; right: 16px;">&times;</button>
+    
+    <h3 id="modalTitle" style="color: #fff; font-size: 18px; margin-bottom: 4px;">Nuevo Servicio</h3>
+    <p id="modalSubtitle" style="color: #9A958E; font-size: 13px; margin-bottom: 20px;">Registra un nuevo servicio en el catálogo de Korenai.</p>
+    
+    <form id="serviceForm" method="post" action="{% url 'gestor_servicios' %}">
+      {% csrf_token %}
+      <div class="form-group" style="margin-bottom: 14px;">
+        <label style="font-size: 12px; color: #9A958E; text-transform: uppercase; font-weight: 600; margin-bottom: 6px; display: block;">Título del Servicio</label>
+        <input type="text" id="formTitulo" name="titulo" required placeholder="Ej: Landing Page Comercial Express" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #595A63; background: rgba(255,255,255,0.05); color: #fff; outline: none;">
+      </div>
+      <div class="form-group" style="margin-bottom: 14px;">
+        <label style="font-size: 12px; color: #9A958E; text-transform: uppercase; font-weight: 600; margin-bottom: 6px; display: block;">Descripción</label>
+        <textarea id="formDescripcion" name="descripcion" rows="3" required placeholder="Detalle comercial del servicio..." style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #595A63; background: rgba(255,255,255,0.05); color: #fff; outline: none;"></textarea>
+      </div>
+      <div class="form-group" style="margin-bottom: 20px;">
+        <label style="font-size: 12px; color: #9A958E; text-transform: uppercase; font-weight: 600; margin-bottom: 6px; display: block;">Precio Base ($ CLP)</label>
+        <input type="number" step="0.01" id="formPrecio" name="precio" required placeholder="120000" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #595A63; background: rgba(255,255,255,0.05); color: #fff; outline: none;">
+      </div>
+      <button type="submit" id="formSubmitBtn" class="btn modal-submit-btn" style="width: 100%; padding: 12px; font-weight: bold; background: var(--accent); border: none; border-radius: 8px; color: #fff; cursor: pointer;">Guardar Servicio</button>
+    </form>
+  </div>
+</div>
+
+<!-- Script de Control de Modales -->
+<script>
+  const viewDescModal = document.getElementById("viewDescModal");
+  const closeViewDescBtn = document.getElementById("closeViewDescModal");
+  const viewDescTitle = document.getElementById("viewDescTitle");
+  const viewDescContent = document.getElementById("viewDescContent");
+
+  function abrirModalVerDescripcion(nombreServicio, descripcion) {
+    viewDescTitle.innerText = `Servicio: ${nombreServicio}`;
+    viewDescContent.innerText = descripcion;
+    viewDescModal.style.setProperty("display", "flex", "important");
+  }
+
+  function cerrarModalDescripcion() {
+    viewDescModal.style.display = "none";
+  }
+
+  const modal = document.getElementById("serviceModal");
+  const closeBtn = document.getElementById("closeServiceModal");
+  const form = document.getElementById("serviceForm");
+  const modalTitle = document.getElementById("modalTitle");
+  const modalSubtitle = document.getElementById("modalSubtitle");
+  const formSubmitBtn = document.getElementById("formSubmitBtn");
+
+  const inputTitulo = document.getElementById("formTitulo");
+  const inputDescripcion = document.getElementById("formDescripcion");
+  const inputPrecio = document.getElementById("formPrecio");
+
+  function abrirModalCrear() {
+    modalTitle.innerText = "Nuevo Servicio";
+    modalSubtitle.innerText = "Registra un nuevo servicio en el catálogo de Korenai.";
+    form.action = "{% url 'gestor_servicios' %}";
+    form.reset();
+    formSubmitBtn.innerText = "Guardar Servicio";
+    modal.style.setProperty("display", "flex", "important");
+  }
+
+  function abrirModalEditar(id, titulo, descripcion, precio) {
+    modalTitle.innerText = "Editar Servicio";
+    modalSubtitle.innerText = "Modifica los datos del servicio seleccionado.";
+    form.action = `/intranet/servicios/editar/${id}/`;
+    
+    inputTitulo.value = titulo;
+    inputDescripcion.value = descripcion;
+    inputPrecio.value = precio;
+    
+    formSubmitBtn.innerText = "Actualizar Servicio";
+    modal.style.setProperty("display", "flex", "important");
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    if (closeBtn && modal) {
+      closeBtn.addEventListener("click", () => {
+        modal.style.display = "none";
+      });
+    }
+
+    if (closeViewDescBtn && viewDescModal) {
+      closeViewDescBtn.addEventListener("click", () => {
+        viewDescModal.style.display = "none";
+      });
+    }
+
+    window.addEventListener("click", (event) => {
+      if (event.target === modal) {
+        modal.style.display = "none";
+      }
+      if (event.target === viewDescModal) {
+        viewDescModal.style.display = "none";
+      }
+    });
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,165 @@
+{% extends 'servicios/intranet.html' %}
+
+{% block title %}Finanzas Corporativas — Intranet Korenai{% endblock %}
+
+{% block content %}
+<div class="card-panel" style="max-width: 100%;">
+  
+  <div class="plan-header">
+    <div>
+      <p class="eyebrow">Dirección Financiera</p>
+      <h2>Control Gerencial & EBITDA</h2>
+    </div>
+    <button type="button" class="btn sm" onclick="abrirModalCrear()">+ Registrar Movimiento</button>
+  </div>
+
+  <!-- KPIs Gerenciales en CLP -->
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px;">
+    
+    <div style="background: rgba(36, 209, 181, 0.08); border: 1px solid rgba(36, 209, 181, 0.3); border-radius: 10px; padding: 16px;">
+      <span style="font-size: 11px; color: #9A958E; text-transform: uppercase; font-weight: 600;">Ingresos Cobrados</span>
+      <h3 style="font-size: 20px; color: #24D1B5; margin-top: 6px;">${{ ingresos_totales|floatformat:0 }}</h3>
+    </div>
+
+    <div style="background: rgba(243, 156, 18, 0.08); border: 1px solid rgba(243, 156, 18, 0.3); border-radius: 10px; padding: 16px;">
+      <span style="font-size: 11px; color: #9A958E; text-transform: uppercase; font-weight: 600;">Cuentas por Cobrar</span>
+      <h3 style="font-size: 20px; color: #f39c12; margin-top: 6px;">${{ ingresos_pendientes|floatformat:0 }}</h3>
+    </div>
+
+    <div style="background: rgba(255, 92, 92, 0.08); border: 1px solid rgba(255, 92, 92, 0.3); border-radius: 10px; padding: 16px;">
+      <span style="font-size: 11px; color: #9A958E; text-transform: uppercase; font-weight: 600;">Egresos / Costos OpEx</span>
+      <h3 style="font-size: 20px; color: #ff5c5c; margin-top: 6px;">${{ gastos_operativos|floatformat:0 }}</h3>
+    </div>
+
+    <div style="background: rgba(23, 107, 135, 0.15); border: 1px solid var(--accent); border-radius: 10px; padding: 16px;">
+      <span style="font-size: 11px; color: #9A958E; text-transform: uppercase; font-weight: 600;">Utilidad Neta & Margen</span>
+      <h3 style="font-size: 20px; color: {% if utilidad_neta >= 0 %}#24D1B5{% else %}#ff5c5c{% endif %}; margin-top: 6px;">
+        ${{ utilidad_neta|floatformat:0 }} <span style="font-size: 12px; font-weight: normal; color: #9A958E;">({{ margen_neto|floatformat:1 }}%)</span>
+      </h3>
+    </div>
+
+  </div>
+
+  <!-- Tabla de Estado de Resultados / Transacciones -->
+  <div style="overflow-x: auto;">
+    <table style="width: 100%; border-collapse: collapse; text-align: left; color: #fff; font-size: 14px;">
+      <thead>
+        <tr style="border-bottom: 2px solid rgba(89, 90, 99, 0.4); color: #9A958E; font-size: 12px; text-transform: uppercase;">
+          <th style="padding: 12px;">Fecha</th>
+          <th style="padding: 12px;">Concepto</th>
+          <th style="padding: 12px;">Clasificación</th>
+          <th style="padding: 12px;">Categoría / Área</th>
+          <th style="padding: 12px;">Estado</th>
+          <th style="padding: 12px;">Monto (CLP)</th>
+          <th style="padding: 12px; text-align: right;">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in transacciones %}
+          <tr style="border-bottom: 1px solid rgba(89, 90, 99, 0.2);">
+            <td style="padding: 14px; color: #9A958E; font-size: 13px;">{{ t.fecha }}</td>
+            <td style="padding: 14px; color: #fff; font-weight: 600;">{{ t.concepto }}</td>
+            <td style="padding: 14px;">
+              {% if t.tipo == 'ingreso' %}
+                <span style="color: #24D1B5; font-weight: 600;">Ingreso por Venta</span>
+              {% elif t.tipo == 'egreso_operativo' %}
+                <span style="color: #ff5c5c; font-weight: 600;">Gasto Operativo</span>
+              {% elif t.tipo == 'egreso_personal' %}
+                <span style="color: #ff5c5c; font-weight: 600;">Remuneración / Freelance</span>
+              {% else %}
+                <span style="color: #f39c12; font-weight: 600;">Impuesto (IVA/PPM)</span>
+              {% endif %}
+            </td>
+            <td style="padding: 14px; color: #9A958E;">{{ t.categoria }}</td>
+            <td style="padding: 14px;">
+              {% if t.estado == 'pagado' %}
+                <span style="background: rgba(36, 209, 181, 0.15); color: #24D1B5; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 600;">Pagado</span>
+              {% else %}
+                <span style="background: rgba(243, 156, 18, 0.15); color: #f39c12; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 600;">Pendiente</span>
+              {% endif %}
+            </td>
+            <td style="padding: 14px; font-weight: bold; color: {% if t.tipo == 'ingreso' %}#24D1B5{% else %}#ff5c5c{% endif %};">
+              {% if t.tipo == 'ingreso' %}+${{ t.monto|floatformat:0 }}{% else %}-${{ t.monto|floatformat:0 }}{% endif %}
+            </td>
+            <td style="padding: 14px; text-align: right;">
+              <a href="{% url 'eliminar_transaccion' t.id %}" title="Eliminar" style="color: #ff5c5c; text-decoration: none; font-weight: bold; padding: 4px 8px; background: rgba(255, 92, 92, 0.1); border-radius: 4px; font-size: 12px;">✕ Eliminar</a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="7" style="text-align: center; padding: 30px; color: #9A958E;">No hay registros financieros corporativos.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal de Registro Financiero -->
+<div id="financeModal" class="modal-overlay" style="display: none;">
+  <div class="modal-content">
+    <button type="button" class="modal-close" id="closeFinanceModal">&times;</button>
+    <h3>Nuevo Movimiento Financiero</h3>
+    <p>Registra ingresos, costos operativos o impuestos de Korenai.</p>
+    
+    <form method="post" action="{% url 'gestor_finanzas' %}">
+      {% csrf_token %}
+      <div class="form-group">
+        <label>Concepto / Detalle</label>
+        <input type="text" name="concepto" required placeholder="Ej: Factura #012 - Desarrollo Web E-commerce">
+      </div>
+      <div class="form-group">
+        <label>Tipo de Transacción</label>
+        <select name="tipo" class="form-select">
+          <option value="ingreso" selected>Ingreso por Venta</option>
+          <option value="egreso_operativo">Gasto Operativo (OpEx / SaaS / Arriendo)</option>
+          <option value="egreso_personal">Remuneraciones / Freelancers</option>
+          <option value="impuesto">Impuestos (IVA / PPM)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Monto ($ CLP)</label>
+        <input type="number" step="0.01" name="monto" required placeholder="350000">
+      </div>
+      <div class="form-group">
+        <label>Categoría</label>
+        <input type="text" name="categoria" required placeholder="Ej: Software, Marketing, Desarrollo">
+      </div>
+      <div class="form-group">
+        <label>Estado de Pago</label>
+        <select name="estado" class="form-select">
+          <option value="pagado" selected>Pagado / Recibido</option>
+          <option value="pendiente">Pendiente (Por cobrar/pagar)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Fecha</label>
+        <input type="date" name="fecha" required>
+      </div>
+      <button type="submit" class="btn modal-submit-btn" style="width: 100%;">Registrar en Contabilidad</button>
+    </form>
+  </div>
+</div>
+
+<script>
+  const finModal = document.getElementById("financeModal");
+  const closeFinBtn = document.getElementById("closeFinanceModal");
+
+  function abrirModalCrear() {
+    finModal.style.setProperty("display", "flex", "important");
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    if (closeFinBtn && finModal) {
+      closeFinBtn.addEventListener("click", () => {
+        finModal.style.display = "none";
+      });
+    }
+    window.addEventListener("click", (event) => {
+      if (event.target === finModal) {
+        finModal.style.display = "none";
+      }
+    });
+  });
+</script>
+{% endblock %}
